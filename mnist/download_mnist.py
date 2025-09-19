@@ -1,0 +1,43 @@
+import sys, os
+sys.path.insert(0, os.getcwd())
+
+from torchvision.datasets import MNIST
+import PIL
+from tqdm import tqdm
+
+if __name__ == "__main__":
+    # 图片保存路径
+    root = 'mnist_jpg'
+    if not os.path.exists(root):
+        os.makedirs(root)
+
+    # 从网络上下载或从本地加载MNIST数据集
+    # 训练集60K、测试集10K
+    # torchvision.datasets.MNIST接口下载的数据一组元组
+    # 每个元组的结构是: (PIL.Image.Image image model=L size=28x28, 标签数字 int)
+    training_dataset = MNIST(
+        root='mnist',
+        train=True,
+        download=True,
+    )
+    test_dataset = MNIST(
+        root='mnist',
+        train=False,
+        download=True,
+    )
+
+    # 保存训练集图片
+    with tqdm(total=len(training_dataset), ncols=150) as pro_bar:
+        for idx, (X, y) in enumerate(training_dataset):
+            f = root + "/" + "training_" + str(idx) + \
+                "_" + str(training_dataset[idx][1] )+ ".jpg"  # 文件路径
+            training_dataset[idx][0].save(f)
+            pro_bar.update(n=1)
+
+    # 保存测试集图片
+    with tqdm(total=len(test_dataset), ncols=150) as pro_bar:
+        for idx, (X, y) in enumerate(test_dataset):
+            f = root + "/" + "test_" + str(idx) + \
+                "_" + str(test_dataset[idx][1] )+ ".jpg"  # 文件路径
+            test_dataset[idx][0].save(f)
+            pro_bar.update(n=1)
